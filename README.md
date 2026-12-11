@@ -123,6 +123,11 @@ result. The 25 listed values per condition are described separately; column posi
 are not verified trial IDs. Automated tests use explicitly artificial fixtures,
 never invented research observations.
 
+`src/analysis/replay-match.ts` compares the flow-level means of a locally supplied
+table with each replicate of a fresh legacy replay (`bun run legacy:simulate`) and
+lists the replicates whose rounded means agree. Agreement is evidence about where
+numbers may have come from, not a measurement, and no table values are bundled.
+
 ## Firmware boundary
 
 The root `sketch_aug3a.ino` stops compilation and points to the separate target
@@ -140,6 +145,16 @@ as-built board, wiring, PWM startup, measured linkage, sensor calibration and
 supervised bench validation remain unverified. See the versions, target and limits in
 [firmware gates and remaining work](docs/firmware.md). The unrelated `badapple.ino`
 demo remains unchanged and is not part of the TAPH sketch or validation.
+
+**Servo type.** The firmware's `writeServo` converts a requested angle into a held
+pulse width (`servoMinPulseUs` to `servoMaxPulseUs` over 0–180°). That is the
+behaviour of a positional (angle) servo. A continuous-rotation servo, such as the
+360° variants sold under the SG90 name, reads the same pulse as a speed and
+direction command, so any held command other than its neutral pulse keeps it
+turning until a stop, a stall or a broken part. Do not arm the firmware with a
+continuous-rotation servo. Using one needs position feedback (for example limit
+switches, a potentiometer or an encoder on the pitch linkage) and a different
+actuator layer, which this repository does not yet contain.
 
 ## Review status and next work
 
